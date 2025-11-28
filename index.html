@@ -1,0 +1,1756 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>🐱 Cat Gallery - (Photo, Video & Admin Lock Collection)</title>
+  <meta name="description" content="Galeri foto kucing yang indah dan interaktif. Upload, filter, dan kelola koleksi kucing favorit Anda. Hanya Admin yang bisa mengedit dan upload." />
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;800&display=swap');
+    
+    :root {
+      --bg-primary: #0f0f1e;
+      --bg-secondary: #1a1a2e;
+      --bg-card: #16213e;
+      --accent-primary: #ff6b9d;
+      --accent-secondary: #c9379e;
+      --accent-tertiary: #6c5ce7;
+      --text-primary: #ffffff;
+      --text-secondary: #a0aec0;
+      --text-muted: #718096;
+      --success: #48bb78;
+      --warning: #ed8936;
+      --danger: #f56565;
+      --shadow-sm: 0 2px 8px rgba(0,0,0,0.1);
+      --shadow-md: 0 4px 16px rgba(0,0,0,0.2);
+      --shadow-lg: 0 10px 40px rgba(0,0,0,0.3);
+      --shadow-glow: 0 0 20px rgba(255,107,157,0.3);
+      --radius-sm: 12px;
+      --radius-md: 16px;
+      --radius-lg: 24px;
+      --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      font-family: 'Outfit', system-ui, -apple-system, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    
+    body {
+      background: linear-gradient(135deg, var(--bg-primary) 0%, var(--bg-secondary) 100%);
+      color: var(--text-primary);
+      min-height: 100vh;
+      padding: 0;
+      overflow-x: hidden;
+      position: relative;
+    }
+    
+    /* Animated background particles */
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: 
+        radial-gradient(circle at 20% 50%, rgba(255,107,157,0.1) 0%, transparent 50%),
+        radial-gradient(circle at 80% 80%, rgba(108,92,231,0.1) 0%, transparent 50%),
+        radial-gradient(circle at 40% 20%, rgba(201,55,158,0.08) 0%, transparent 50%);
+      pointer-events: none;
+      z-index: 0;
+      animation: float 20s ease-in-out infinite;
+    }
+    
+    @keyframes float {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      33% { transform: translate(30px, -30px) scale(1.1); }
+      66% { transform: translate(-20px, 20px) scale(0.9); }
+    }
+
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 20px;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ========== HEADER ========== */
+    header {
+      background: rgba(22, 33, 62, 0.8);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: var(--radius-lg);
+      padding: 24px 32px;
+      margin-bottom: 32px;
+      box-shadow: var(--shadow-md);
+      position: sticky;
+      top: 20px;
+      z-index: 50;
+      animation: slideDown 0.6s ease-out;
+    }
+    
+    @keyframes slideDown {
+      from { transform: translateY(-100px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .header-content {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+    
+    .brand:hover { transform: translateY(-2px); }
+
+    .logo {
+      width: 56px;
+      height: 56px;
+      background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      box-shadow: var(--shadow-glow);
+      animation: pulse 2s ease-in-out infinite;
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .logo::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: linear-gradient(45deg, transparent, rgba(255,255,255,0.1), transparent);
+      transform: rotate(45deg);
+      animation: shine 3s linear infinite;
+    }
+    
+    @keyframes pulse {
+      0%, 100% { box-shadow: 0 0 20px rgba(255,107,157,0.3); }
+      50% { box-shadow: 0 0 40px rgba(255,107,157,0.6); }
+    }
+    
+    @keyframes shine {
+      0% { transform: translateX(-100%) translateY(-100%) rotate(45deg); }
+      100% { transform: translateX(100%) translateY(100%) rotate(45deg); }
+    }
+
+    .brand-text h1 {
+      font-size: 24px;
+      font-weight: 800;
+      background: linear-gradient(135deg, var(--accent-primary), var(--accent-tertiary));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 4px;
+    }
+
+    .brand-text p {
+      font-size: 13px;
+      color: var(--text-secondary);
+      font-weight: 300;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    /* Search bar with glow effect */
+    .search-container {
+      position: relative;
+      width: 280px;
+    }
+
+    .search-wrapper {
+      display: flex;
+      align-items: center;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 50px;
+      padding: 12px 20px;
+      gap: 12px;
+      transition: var(--transition);
+    }
+    
+    .search-wrapper:focus-within {
+      background: rgba(255,255,255,0.08);
+      border-color: var(--accent-primary);
+      box-shadow: 0 0 20px rgba(255,107,157,0.2);
+    }
+
+    .search-icon {
+      width: 20px;
+      height: 20px;
+      opacity: 0.6;
+      transition: var(--transition);
+    }
+    
+    .search-wrapper:focus-within .search-icon {
+      opacity: 1;
+      animation: searchPulse 1s ease-in-out infinite;
+    }
+    
+    @keyframes searchPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.1); }
+    }
+
+    #searchInput {
+      border: 0;
+      outline: 0;
+      background: transparent;
+      color: var(--text-primary);
+      font-size: 15px;
+      width: 100%;
+      font-weight: 300;
+    }
+    
+    #searchInput::placeholder {
+      color: var(--text-muted);
+    }
+    
+    /* Style untuk form input saat view-only (non-admin) */
+    .form-input[readonly], .form-textarea[readonly] {
+      cursor: not-allowed !important;
+      background-color: rgba(255, 255, 255, 0.05) !important;
+      opacity: 0.7;
+    }
+
+
+    /* Buttons with modern style */
+    .btn {
+      background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+      color: white;
+      border: 0;
+      padding: 12px 24px;
+      border-radius: 50px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: var(--shadow-md);
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .btn::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 0;
+      height: 0;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.2);
+      transform: translate(-50%, -50%);
+      transition: width 0.6s, height 0.6s;
+    }
+    
+    .btn:hover::before {
+      width: 300px;
+      height: 300px;
+    }
+    
+    .btn:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-lg);
+    }
+    
+    .btn:active {
+      transform: translateY(0);
+    }
+    
+    .btn-secondary {
+      background: linear-gradient(135deg, #4a5568, #2d3748);
+    }
+    
+    .btn-success {
+      background: linear-gradient(135deg, var(--success), #38a169);
+    }
+    
+    .btn-danger {
+      background: linear-gradient(135deg, var(--danger), #e53e3e);
+    }
+
+    .btn-info {
+        background: linear-gradient(135deg, var(--accent-tertiary), #5e46dd);
+    }
+
+    .upload-btn-container {
+      position: relative;
+      overflow: hidden;
+    }
+    
+    #uploadInput {
+      position: absolute;
+      left: 0;
+      top: 0;
+      opacity: 0;
+      cursor: pointer;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* ========== FILTERS ========== */
+    .filters-section {
+      background: rgba(22, 33, 62, 0.6);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      margin-bottom: 24px;
+      box-shadow: var(--shadow-md);
+      animation: fadeIn 0.8s ease-out 0.2s both;
+    }
+    
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .filters-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .filters-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .stats-badge {
+      background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+      padding: 6px 14px;
+      border-radius: 50px;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: var(--shadow-glow);
+      animation: countUp 0.6s ease-out;
+    }
+    
+    @keyframes countUp {
+      from { transform: scale(0); }
+      to { transform: scale(1); }
+    }
+
+    .filters-grid {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .filter-chip {
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.1);
+      color: var(--text-secondary);
+      padding: 10px 20px;
+      border-radius: 50px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: var(--transition);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .filter-chip::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+      transition: left 0.5s;
+    }
+    
+    .filter-chip:hover::before {
+      left: 100%;
+    }
+    
+    .filter-chip:hover {
+      border-color: var(--accent-primary);
+      color: var(--accent-primary);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(255,107,157,0.2);
+    }
+
+    .filter-chip.active {
+      background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+      color: white;
+      border-color: transparent;
+      box-shadow: var(--shadow-glow);
+      transform: scale(1.05);
+    }
+
+    /* ========== MY CATS BAR ========== */
+    .my-cats-section {
+      background: linear-gradient(135deg, rgba(108,92,231,0.2), rgba(255,107,157,0.2));
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(255,255,255,0.15);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      margin-bottom: 24px;
+      box-shadow: var(--shadow-md);
+      display: none;
+      animation: slideIn 0.5s ease-out;
+    }
+    
+    @keyframes slideIn {
+      from { transform: translateX(-100%); opacity: 0; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+    
+    .my-cats-section.show {
+      display: block;
+    }
+
+    .my-cats-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .my-cats-title {
+      font-size: 18px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .my-cats-scroll {
+      display: flex;
+      gap: 12px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      scroll-behavior: smooth;
+    }
+    
+    .my-cats-scroll::-webkit-scrollbar {
+      height: 6px;
+    }
+    
+    .my-cats-scroll::-webkit-scrollbar-track {
+      background: rgba(255,255,255,0.05);
+      border-radius: 10px;
+    }
+    
+    .my-cats-scroll::-webkit-scrollbar-thumb {
+      background: var(--accent-primary);
+      border-radius: 10px;
+    }
+
+    .my-cat-item {
+      flex: 0 0 auto;
+      width: 80px;
+      height: 80px;
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      border: 3px solid transparent;
+      cursor: pointer;
+      transition: var(--transition);
+      position: relative;
+      box-shadow: var(--shadow-md);
+    }
+    
+    .my-cat-item::after {
+      content: '❤️';
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      font-size: 14px;
+      opacity: 0;
+      transition: var(--transition);
+    }
+    
+    .my-cat-item:hover {
+      border-color: var(--accent-primary);
+      transform: translateY(-4px) scale(1.05);
+      box-shadow: var(--shadow-glow);
+    }
+    
+    .my-cat-item:hover::after {
+      opacity: 1;
+    }
+
+    .my-cat-item img, .my-cat-item video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    /* ========== GALLERY GRID ========== */
+    .gallery-container {
+      animation: fadeIn 1s ease-out 0.4s both;
+    }
+
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 24px;
+      margin-top: 24px;
+    }
+
+    .cat-card {
+      background: rgba(22, 33, 62, 0.6);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      transition: var(--transition);
+      cursor: pointer;
+      position: relative;
+      animation: cardAppear 0.6s ease-out both;
+    }
+    
+    @keyframes cardAppear {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    
+    .cat-card:hover {
+      transform: translateY(-8px) scale(1.02);
+      box-shadow: 0 20px 40px rgba(255,107,157,0.3);
+      border-color: var(--accent-primary);
+    }
+
+    .card-image-wrapper {
+      position: relative;
+      width: 100%;
+      padding-bottom: 75%;
+      overflow: hidden;
+      background: linear-gradient(135deg, rgba(255,107,157,0.2), rgba(108,92,231,0.2));
+    }
+    
+    /* Style untuk media di dalam kartu (gambar/video) */
+    .card-image-wrapper img, .card-image-wrapper video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      position: absolute;
+      top: 0;
+      left: 0;
+      transition: transform 0.6s ease;
+    }
+    
+    .cat-card:hover .card-image-wrapper img, .cat-card:hover .card-image-wrapper video {
+      transform: scale(1.05);
+    }
+    
+    .card-image-wrapper::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: linear-gradient(to top, rgba(0,0,0,0.5) 0%, transparent 50%);
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .card-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      align-items: flex-start;
+      padding: 16px;
+      transition: var(--transition);
+      opacity: 0;
+    }
+    
+    .cat-card:hover .card-overlay {
+      opacity: 1;
+    }
+
+    .quick-actions {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      display: flex;
+      gap: 8px;
+    }
+
+    .icon-btn-card {
+      background: rgba(255,255,255,0.2);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255,255,255,0.3);
+      border-radius: 50%;
+      width: 36px;
+      height: 36px;
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: var(--transition);
+      color: white;
+    }
+    
+    .icon-btn-card:hover {
+      background: rgba(255,255,255,0.4);
+      transform: scale(1.1);
+    }
+    
+    .icon-btn-card.fav.active {
+      animation: heartBeat 0.5s ease-out;
+    }
+    
+    @keyframes heartBeat {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.3); }
+    }
+
+    .card-content {
+      padding: 16px;
+    }
+
+    .card-title {
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .card-description {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-bottom: 12px;
+      height: 30px; /* Batasi deskripsi 2 baris */
+      overflow: hidden;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+    }
+
+    .card-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .tag {
+      font-size: 11px;
+      color: var(--accent-tertiary);
+      background: rgba(108,92,231,0.1);
+      padding: 4px 8px;
+      border-radius: 4px;
+      font-weight: 600;
+    }
+
+    .scroll-up-btn {
+      position: fixed;
+      bottom: -60px; /* Tersembunyi */
+      right: 40px;
+      background: var(--accent-primary);
+      color: white;
+      border: none;
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      font-size: 24px;
+      box-shadow: var(--shadow-lg);
+      cursor: pointer;
+      transition: all 0.5s ease-in-out;
+      z-index: 60;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    
+    .scroll-up-btn.show {
+      bottom: 40px; /* Tampil */
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 50px 20px;
+      color: var(--text-secondary);
+      opacity: 0.7;
+    }
+    
+    .empty-state-icon {
+      font-size: 80px;
+      margin-bottom: 20px;
+      animation: float 3s ease-in-out infinite;
+    }
+    
+    .empty-state h3 {
+      font-size: 24px;
+      font-weight: 700;
+      margin-bottom: 12px;
+      color: var(--text-primary);
+    }
+
+    /* ========== LIGHTBOX - MODIFIED FOR SIDE-BY-SIDE VIEW ========== */
+    .lightbox {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0,0,0,0.95);
+      backdrop-filter: blur(10px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 20px;
+      animation: fadeIn 0.3s ease-out;
+    }
+    
+    .lightbox.show {
+      display: flex;
+    }
+    
+    .lightbox-content {
+      background: var(--bg-card);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: var(--radius-lg);
+      width: 100%;
+      max-width: 1200px; /* Increased max width */
+      max-height: 90vh;
+      overflow: hidden;
+      display: grid; /* Use grid for layout */
+      grid-template-columns: 1fr; /* Default: column stack for mobile */
+      box-shadow: var(--shadow-lg);
+      animation: scaleIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    
+    @keyframes scaleIn {
+      from { transform: scale(0.8); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+    
+    .lightbox-image-container {
+      background: #000;
+      position: relative;
+      height: 60vh; /* Default height for mobile/narrow view */
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: var(--radius-lg) var(--radius-lg) 0 0; /* Rounded top corners for mobile */
+    }
+    
+    /* Style untuk media di Lightbox (gambar/video) */
+    .lightbox-media {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+    }
+    
+    #lightboxMediaWrapper {
+        width: 100%; 
+        height: 100%; 
+        display: flex; 
+        justify-content: center; 
+        align-items: center;
+    }
+
+    .lightbox-close {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.1);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255,255,255,0.2);
+      color: white;
+      font-size: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: var(--transition);
+      z-index: 10;
+    }
+    
+    .lightbox-close:hover {
+      background: var(--danger);
+      transform: rotate(90deg) scale(1.1);
+    }
+
+    .lightbox-body {
+      padding: 30px; /* Increased padding */
+      overflow-y: auto;
+      background: var(--bg-secondary);
+      border-top: 1px solid rgba(255,255,255,0.1); /* Keep border for mobile stack */
+      border-radius: 0 0 var(--radius-lg) var(--radius-lg); /* Rounded bottom corners for mobile */
+    }
+
+    .lightbox-form .form-group {
+      margin-bottom: 16px;
+    }
+
+    .lightbox-form .form-label {
+      display: block;
+      margin-bottom: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .form-input, .form-textarea {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: var(--radius-sm);
+      background: rgba(0,0,0,0.2);
+      color: var(--text-primary);
+      font-size: 14px;
+      transition: var(--transition);
+      outline: none;
+    }
+    
+    .form-input:focus, .form-textarea:focus {
+      border-color: var(--accent-primary);
+      box-shadow: 0 0 10px rgba(255,107,157,0.3);
+    }
+
+    .form-textarea {
+      resize: vertical;
+      min-height: 80px;
+    }
+
+    .lightbox-actions {
+      display: flex;
+      gap: 12px;
+      margin-top: 24px;
+      padding-top: 24px;
+      border-top: 1px solid rgba(255,255,255,0.1);
+      flex-wrap: wrap;
+    }
+
+    .lightbox-meta {
+      margin-top: 16px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* Media Queries */
+    @media (min-width: 900px) {
+      .lightbox-content {
+        grid-template-columns: 3fr 1.5fr; /* Side-by-side: 3/4 media, 1/4 details */
+        max-height: 80vh; /* Adjust overall height for desktop */
+        min-height: 600px;
+      }
+
+      .lightbox-image-container {
+        height: 100%; /* Take full height of lightbox-content */
+        max-height: 80vh;
+        border-radius: var(--radius-lg) 0 0 var(--radius-lg); /* Rounded left corners */
+      }
+
+      .lightbox-body {
+        border-top: none; 
+        border-left: 1px solid rgba(255,255,255,0.1); /* New separator */
+        border-radius: 0 var(--radius-lg) var(--radius-lg) 0; /* Rounded right corners */
+        max-height: 80vh;
+      }
+    }
+
+    @media (max-width: 1024px) {
+      .gallery-grid {
+        grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      }
+    }
+
+    @media (max-width: 768px) {
+      .container { padding: 12px; }
+      header { padding: 20px; top: 12px; }
+      .header-content { flex-direction: column; align-items: stretch; }
+      .search-container { width: 100%; }
+      .header-actions { width: 100%; justify-content: stretch; }
+      .header-actions .btn { flex: 1; justify-content: center; }
+      .gallery-grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 16px; }
+      .lightbox-content { max-height: 95vh; }
+      .lightbox-image-container { height: 40vh; }
+      .lightbox-body { max-height: 50vh; }
+      .lightbox-actions { flex-direction: column; }
+      .lightbox-actions .btn { width: 100%; justify-content: center; }
+      .scroll-up-btn { bottom: 20px; right: 20px; width: 45px; height: 45px; font-size: 20px; }
+    }
+
+    /* ========== FOOTER ========== */
+    footer {
+      margin-top: 60px;
+      padding: 40px 24px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 14px;
+      background: rgba(22, 33, 62, 0.4);
+      backdrop-filter: blur(20px);
+      border-top: 1px solid rgba(255,255,255,0.1);
+    }
+    
+    footer .warning {
+      background: rgba(237, 137, 54, 0.1);
+      border: 1px solid rgba(237, 137, 54, 0.3);
+      border-radius: var(--radius-sm);
+      padding: 16px;
+      margin-bottom: 16px;
+      max-width: 800px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="header-content">
+        <div class="brand" onclick="location.reload()">
+          <div class="logo">🐱</div>
+          <div class="brand-text">
+            <h1>Cat Gallery</h1>
+            <p>Awa Cat Photo/video Collection</p>
+          </div>
+        </div>
+        <div class="header-actions">
+          <button class="btn btn-info" id="loginToUploadBtn">
+            <span>🔑</span>
+            <span>Login Editor</span>
+          </button>
+          
+          <div class="upload-btn-container" id="uploadContainer" style="display:none;">
+            <button class="btn" id="uploadBtn">
+              <span>⬆️</span> 
+              <span>Upload Media</span>
+            </button>
+            <input type="file" id="uploadInput" accept="image/*,video/mp4,video/webm,video/ogg" multiple> 
+          </div>
+
+          <div class="search-container">
+            <div class="search-wrapper">
+              <svg class="search-icon" viewBox="0 0 24 24" fill="none">
+                <circle cx="11" cy="11" r="8" stroke="currentColor" stroke-width="2"/>
+                <path d="M16.65 16.65L21.95 21.95" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+              <input type="text" id="searchInput" placeholder="Find your favorite cat...">
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <div class="filters-section">
+      <div class="filters-header">
+        <div class="filters-title">
+          <span>Filter Kategori</span>
+          <span class="stats-badge" id="resultCount">0 media</span>
+        </div>
+        <button class="btn btn-secondary" id="toggleMyCatsBtn">
+          <span>❤️</span>
+          <span>My Favorites</span>
+        </button>
+      </div>
+      <div class="filters-grid" id="filtersGrid">
+        <button class="filter-chip active" data-cat="all">
+          <span>🌟</span>
+          <span>All</span>
+        </button>
+
+        <button class="filter-chip" data-cat="cimeng">
+          <span>😼</span>
+          <span>Cimeng</span>
+        </button>
+        <button class="filter-chip" data-cat="rani">
+          <span>👑</span>
+          <span>Rani</span>
+        </button>
+        <button class="filter-chip" data-cat="sekar">
+          <span>🌸</span>
+          <span>Sekar</span>
+        </button>
+        <button class="filter-chip" data-cat="joy">
+          <span>😄</span>
+          <span>Joy</span>
+        </button>
+        <button class="filter-chip" data-cat="triad">
+          <span>👪</span>
+          <span>Triad</span>
+        </button>
+        <span class="filter-chip" data-cat="video">▶️ Video</span><span class="filter-chip" data-cat="custom">Latest</span>
+      </div>
+    </div>
+    
+    <div class="my-cats-section" id="myCatsSection">
+      <div class="my-cats-header">
+        <div class="my-cats-title">
+          <span>❤️</span>
+          <span>Koleksi Favorit Saya</span>
+        </div>
+        <button class="btn btn-danger btn-sm" id="clearMyCats">
+          <span>🗑️</span>
+          <span>Delete All</span>
+        </button>
+      </div>
+      <div class="my-cats-scroll" id="myCatsList">
+        </div>
+    </div>
+
+    <div class="gallery-container">
+      <div class="gallery-grid" id="galleryGrid">
+        </div>
+    </div>
+
+    <div class="lightbox" id="lightbox">
+      <div class="lightbox-content">
+        <div class="lightbox-image-container">
+          <button class="lightbox-close" id="closeLightbox">×</button>
+          <div id="lightboxMediaWrapper" style="width: 100%; height: 100%; display: flex; justify-content: center; align-items: center;">
+            </div>
+        </div>
+        <div class="lightbox-body">
+          <form class="lightbox-form" id="lightboxForm">
+            <div class="form-group">
+              <label class="form-label">Media Title</label>
+              <input type="text" class="form-input" id="lbTitle" maxlength="50">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Description</label>
+              <textarea class="form-textarea" id="lbDesc" maxlength="150"></textarea>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Category</label>
+              <input type="text" class="form-input" id="lbCat" maxlength="50" placeholder="cimeng, rani, sekar">
+            </div>
+            <div class="lightbox-actions">
+              <button type="button" class="btn btn-success" id="saveLightbox">
+                <span>💾</span>
+                <span>Save Changes</span>
+              </button>
+              <button type="button" class="btn btn-info" id="shareBtn">
+                <span>🔗</span>
+                <span>Share URL</span>
+              </button>
+              <a class="btn btn-secondary" id="downloadBtn" download target="_blank">
+                <span>⬇️</span>
+                <span>Download</span>
+              </a>
+              <button type="button" class="btn btn-danger" id="deleteBtn" style="display:none;">
+                <span>🗑️</span>
+                <span>Delete</span>
+              </button>
+            </div>
+            <div class="lightbox-meta" id="lightboxMeta"></div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <footer>
+      <div class="warning">
+        <strong>Enjoy This Cat Gallery</strong>
+    <p>All photos in this gallery are stored directly in your browser (Local Storage), fast and fully private.</p>
+    <p>⚠️ Large files may affect performance. Data remains until you clear your browser storage.</p>
+    </div>
+      <div>
+        © 2024 Cat Gallery • ❤️ 
+      </div>
+    </footer>
+  </div>
+
+  <button class="scroll-up-btn" id="scrollUpBtn" title="Scroll ke atas">
+    🔝
+  </button>
+
+  <script>
+    // ========== DATA & STATE ==========
+    const uniformDesc = 'Adorable and beautiful cat media from gallery collection.'; 
+    const initialImages = [ 
+        // URL media default, tambahkan item dengan 'type: "video"' jika Anda punya video default
+        {id:1, url:'galeri/cat1.jpg', title:'Morning Stretch', desc:uniformDesc, cat:'cimeng', source:'local'},
+        {id:2, url:'galeri/cat2.jpg', title:'Tiny Explorer', desc:uniformDesc, cat:'rani', source:'local'},
+        {id:3, url:'galeri/cat3.jpg', title:'Midnight Shadow', desc:uniformDesc, cat:'sekar', source:'local'},
+        {id:4, url:'galeri/cat4.jpg', title:'Chubby Snooze', desc:uniformDesc, cat:'joy', source:'local'},
+        {id:5, url:'galeri/cat5.jpg', title:'Couple', desc:uniformDesc, cat:'sekar,rani', source:'local'},
+        {id:6, url:'galeri/cat6.jpg', title:'Regal Pose', desc:uniformDesc, cat:'cimeng', source:'local'},
+        {id:7, url:'galeri/cat7.jpg', title:'Orange Sunshine', desc:uniformDesc, cat:'rani, sekar', source:'local'},
+        {id:8, url:'galeri/cat8.jpg', title:'Playful Kitten', desc:uniformDesc, cat:'rani, sekar', source:'local'},
+        {id:9, url:'galeri/cat9.jpg', title:'little fighter', desc:uniformDesc, cat:'', source:'sekar, cimeng'},
+        {id:10, url:'galeri/cat10.jpg', title:'Snow White', desc:uniformDesc, cat:'rani', source:'local'},
+        {id:11, url:'galeri/cat11.jpg', title:'Mesmerizing Eyes', desc:uniformDesc, cat:'cimeng', source:'local'},
+        {id:12, url:'galeri/cat12.jpg', title:'sleepy child', desc:uniformDesc, cat:'rani', source:'local'},
+        {id:13, url:'galeri/cat13.jpg', title:'Tiny Paws', desc:uniformDesc, cat:'sekar', source:'local'},
+        {id:14, url:'galeri/cat14.jpg', title:'Fluffy Cloud', desc:uniformDesc, cat:'cimeng,joy', source:'local'},
+        {id:15, url:'galeri/cat15.jpg', title:'White Beauty', desc:uniformDesc, cat:'rani', source:'local'},
+        {id:16, url:'galeri/cat16.jpg', title:'Big Yawn', desc:uniformDesc, cat:'cimeng', source:'local'},
+        {id:17, url:'galeri/cat17.jpg', title:'Ginger Friend', desc:uniformDesc, cat:'cimeng,sekar', source:'local'},
+        {id:18, url:'galeri/cat18.jpg', title:'Tabby Pattern', desc:uniformDesc, cat:'rani,cimeng', source:'local'},
+        {id:19, url:'galeri/cat19.jpg', title:'Box Lover', desc:uniformDesc, cat:'rani', source:'local'},
+        {id:20, url:'galeri/cat20.jpg', title:'Cute Face', desc:uniformDesc, cat:'cimeng', source:'local'},
+        {id:21, url:'galeri/cat21.jpg', title:'Big Yawn', desc:uniformDesc, cat:'sekar,rani', source:'local'},
+        {id:22, url:'galeri/cat22.jpg', title:'Ginger Friend', desc:uniformDesc, cat:'rani,sekar', source:'local'},
+        {id:23, url:'galeri/cat23.jpg', title:'Tabby Pattern', desc:uniformDesc, cat:'sekar', source:'local'},
+        {id:24, url:'galeri/cat24.jpg', title:'Box Lover', desc:uniformDesc, cat:'cimeng', source:'local'},
+        {id:25, url:'galeri/cat25.jpg', title:'Cute Face', desc:uniformDesc, cat:'rani', source:'local'},
+        {id:26, url:'galeri/cat26.jpg', title:'Tabby Pattern', desc:uniformDesc, cat:'cimeng', source:'local'},
+        {id:27, url:'galeri/cat27.jpg', title:'Box Lover', desc:uniformDesc, cat:'sekar', source:'local'},
+        {id:28, url:'galeri/cat28.jpg', title:'Cute Face', desc:uniformDesc, cat:'cimeng', source:'local'},
+        // Contoh entri video: Ganti URL dengan file video Anda sendiri jika ada
+        {id: 29, url: 'galeri/cat_video1.mp4', title: 'Playtime Zoomies', desc: 'A short clip of a cat being playful.', cat: 'luna,video', source: 'local', type: 'video'},
+        {id: 30, url: 'galeri/cat_video2.mp4', title: 'Playtime Zoomies', desc: 'A short clip of a cat being playful.', cat: 'luna,video', source: 'local', type: 'video'},
+        {id: 31, url: 'galeri/cat_video3.mp4', title: 'Playtime Zoomies', desc: 'A short clip of a cat being playful.', cat: 'luna,video', source: 'local', type: 'video'},
+        {id: 32, url: 'galeri/cat_video4.mp4', title: 'Playtime Zoomies', desc: 'A short clip of a cat being playful.', cat: 'sekar,rani,cimeng,video', source: 'local', type: 'video'},
+        {id: 33, url: 'galeri/cat_video5.mp4', title: 'Playtime Zoomies', desc: 'A short clip of a cat being playful.', cat: 'sekar,cimeng,video', source: 'local', type: 'video'},
+        {id: 34, url: 'galeri/cat_video6.mp4', title: 'Playtime Zoomies', desc: 'A short clip of a cat being playful.', cat: 'sekar,video', source: 'local', type: 'video'},
+        {id: 35, url: 'galeri/cat_video7.mp4', title: 'Playtime Zoomies', desc: 'A short clip of a cat being playful.', cat: 'sekar,cimeng,video', source: 'local', type: 'video'},
+        {id: 36, url: 'galeri/cat_video8.mp4', title: 'Playtime Zoomies', desc: 'A short clip of a cat being playful.', cat: 'rani,cimeng,video', source: 'local', type: 'video'},
+        {id: 37, url: 'galeri/cat_video9.mp4', title: 'Playtime Zoomies', desc: 'A short clip of a cat being playful.', cat: 'rani,video', source: 'local', type: 'video'},
+        {id: 38, url: 'galeri/cat_video10.mp4', title: 'Playtime Zoomies', desc: 'A short clip of a cat being playful.', cat: 'rani,video', source: 'local', type: 'video'},
+        {id: 39, url: 'galeri/cat_video11.mp4', title: 'Playtime Zoomies', desc: 'A short clip of a cat being playful.', cat: 'cimeng,video', source: 'local', type: 'video'},
+    ]; 
+    
+    let nextCustomId = 1000;
+    let state = {
+        filter: 'all',
+        query: '',
+        customImages: JSON.parse(localStorage.getItem('cat_gallery_custom') || '[]'),
+        myCats: JSON.parse(localStorage.getItem('cat_gallery_favorites') || '[]'),
+        currentLightboxId: null,
+        images: [] // Digabung: initialImages + customImages
+    };
+
+    // ========== KONSTANTA ADMIN BARU ==========
+    const ADMIN_PASSWORD = 'haikalM'; // ⬅️ KATA SANDI RAHASIA ANDA
+    const IS_LOGGED_IN_KEY = 'cat_gallery_admin'; // Kunci sessionStorage
+    // ==========================================
+
+    // ========== DOM ELEMENTS ==========
+    const $ = sel => document.querySelector(sel);
+    const searchInput = $('#searchInput');
+    const filtersGrid = $('#filtersGrid');
+    const toggleMyCatsBtn = $('#toggleMyCatsBtn');
+    const myCatsSection = $('#myCatsSection');
+    const myCatsList = $('#myCatsList');
+    const clearMyCats = $('#clearMyCats');
+    const galleryGrid = $('#galleryGrid');
+    const resultCount = $('#resultCount');
+    const uploadInput = $('#uploadInput');
+    const refreshBtn = $('#refreshBtn');
+    const scrollUpBtn = $('#scrollUpBtn');
+
+    // Admin Elements
+    const uploadContainer = $('#uploadContainer');
+    const loginToUploadBtn = $('#loginToUploadBtn');
+    
+    // Lightbox Elements
+    const lightbox = $('#lightbox');
+    const closeLightbox = $('#closeLightbox');
+    const lightboxMediaWrapper = $('#lightboxMediaWrapper'); // Wrapper baru untuk media
+    const lightboxForm = $('#lightboxForm');
+    const lbTitle = $('#lbTitle');
+    const lbDesc = $('#lbDesc');
+    const lbCat = $('#lbCat');
+    const saveLightbox = $('#saveLightbox');
+    const shareBtn = $('#shareBtn'); // Tombol Share URL
+    const downloadBtn = $('#downloadBtn');
+    const deleteBtn = $('#deleteBtn');
+    const lightboxMeta = $('#lightboxMeta');
+    
+    // ========== UTILITY FUNCTIONS ==========
+    
+    function saveToLocalStorage() {
+        localStorage.setItem('cat_gallery_custom', JSON.stringify(state.customImages));
+        localStorage.setItem('cat_gallery_favorites', JSON.stringify(state.myCats));
+        localStorage.setItem('cat_gallery_nextId', nextCustomId.toString());
+    }
+
+    function generateImageSet() {
+        state.images = [...initialImages, ...state.customImages];
+    }
+
+    function toggleFavorite(id) {
+        const index = state.myCats.indexOf(id);
+        const card = document.querySelector(`.icon-btn-card.fav[data-id="${id}"]`);
+        
+        if (index === -1) {
+            state.myCats.push(id);
+            if (card) {
+                card.innerHTML = '❤️';
+                card.classList.add('active');
+            }
+        } else {
+            state.myCats.splice(index, 1);
+            if (card) {
+                card.innerHTML = '🤍';
+                card.classList.remove('active');
+            }
+        }
+        
+        saveToLocalStorage();
+        renderMyCats();
+    }
+
+    function closeLightboxFunc() {
+        lightbox.classList.remove('show');
+        document.body.style.overflow = '';
+        state.currentLightboxId = null;
+        // Hapus hash mediaId saat menutup
+        if (window.location.hash.startsWith('#mediaId=')) {
+             history.pushState("", document.title, window.location.pathname + window.location.search);
+        }
+    }
+
+    // ========== ADMIN/EDITOR CONTROL ==========
+
+    function checkAdminStatus() {
+        const isLoggedIn = sessionStorage.getItem(IS_LOGGED_IN_KEY) === 'true';
+        if (isLoggedIn) {
+            uploadContainer.style.display = 'block';
+            loginToUploadBtn.style.display = 'inline-flex';
+            loginToUploadBtn.querySelector('span:last-child').textContent = 'Logout Editor';
+            loginToUploadBtn.classList.remove('btn-info');
+            loginToUploadBtn.classList.add('btn-secondary');
+        } else {
+            uploadContainer.style.display = 'none';
+            loginToUploadBtn.style.display = 'inline-flex';
+            loginToUploadBtn.querySelector('span:last-child').textContent = 'Login Editor';
+            loginToUploadBtn.classList.add('btn-info');
+            loginToUploadBtn.classList.remove('btn-secondary');
+        }
+        // Pastikan input file juga ter-update 
+        uploadInput.disabled = !isLoggedIn;
+    }
+
+    function handleLoginLogout() {
+        const isLoggedIn = sessionStorage.getItem(IS_LOGGED_IN_KEY) === 'true';
+        
+        if (isLoggedIn) {
+            if (confirm('Yakin ingin Logout dari Mode Editor?')) {
+                sessionStorage.removeItem(IS_LOGGED_IN_KEY);
+                alert('✅ Berhasil Logout. Anda sekarang dalam Mode Pengunjung.');
+            }
+        } else {
+            const password = prompt('Masukkan Kata Sandi Editor:');
+            if (password === ADMIN_PASSWORD) {
+                sessionStorage.setItem(IS_LOGGED_IN_KEY, 'true');
+                alert('🎉 Login Berhasil! Anda sekarang dalam Mode Editor.');
+            } else if (password !== null) {
+                alert('❌ Kata Sandi salah!');
+            }
+        }
+        checkAdminStatus();
+    }
+    
+    // ========== LIGHTBOX LOGIC ==========
+
+    function openLightboxById(id) {
+        const img = state.images.find(i => i.id === id);
+        if (!img) return;
+
+        state.currentLightboxId = id;
+        
+        const isUserLoggedIn = sessionStorage.getItem(IS_LOGGED_IN_KEY) === 'true'; // Cek Status Admin
+
+        // --- 1. MEDIA DISPLAY (Gambar/Video) ---
+        lightboxMediaWrapper.innerHTML = ''; // Kosongkan wrapper media
+
+        if (img.type === 'video') {
+            const videoEl = document.createElement('video');
+            videoEl.className = 'lightbox-media';
+            videoEl.src = img.url;
+            videoEl.controls = true;
+            videoEl.autoplay = true;
+            videoEl.loop = true;
+            videoEl.muted = false;
+            videoEl.style.maxWidth = '100%';
+            videoEl.style.maxHeight = '100%';
+            videoEl.style.objectFit = 'contain';
+            lightboxMediaWrapper.appendChild(videoEl);
+        } else {
+            const imgEl = document.createElement('img');
+            imgEl.className = 'lightbox-media';
+            imgEl.src = img.url;
+            imgEl.alt = img.title;
+            lightboxMediaWrapper.appendChild(imgEl);
+        }
+        
+        // --- 2. FORM & ADMIN LOCK ---
+        
+        // Set nilai form
+        lbTitle.value = img.title || '';
+        lbDesc.value = img.desc || '';
+        lbCat.value = img.cat || '';
+        downloadBtn.href = img.url;
+        downloadBtn.download = (img.title || 'media') + (img.type === 'video' ? '.mp4' : '.jpg');
+        lightboxMeta.textContent = `ID: ${img.id} | Sumber: ${img.source} | Tipe: ${img.type}`;
+
+        // Admin Lock: Nonaktifkan input untuk non-admin
+        const formInputs = lightboxForm.querySelectorAll('input, textarea');
+        // Tombol aksi di Lightbox: Tetap tampilkan untuk semua, tapi Save dan Delete hanya aktif/tampil untuk admin
+        
+        formInputs.forEach(input => {
+            input.readOnly = !isUserLoggedIn;
+        });
+
+        // Tampilkan tombol Save hanya jika admin
+        saveLightbox.style.display = isUserLoggedIn ? 'inline-flex' : 'none';
+        
+        // Tampilkan tombol hapus hanya jika admin DAN gambar kustom
+        deleteBtn.style.display = (img.source === 'custom' && isUserLoggedIn) ? 'inline-flex' : 'none';
+        
+        // Tombol Download dan Share tetap terlihat untuk semua orang
+        downloadBtn.style.display = 'inline-flex';
+        shareBtn.style.display = 'inline-flex';
+
+        // --- 3. URL HASH (Berbagi Link) ---
+        // Setel hash di URL browser
+        history.pushState(null, '', `#mediaId=${id}`);
+
+
+        // Tampilkan lightbox
+        lightbox.classList.add('show');
+        document.body.style.overflow = 'hidden';
+    }
+    
+    // Fungsi baru: Menyalin URL Berbagi
+    function copyShareUrl() {
+        if (!state.currentLightboxId) return;
+        
+        const shareUrl = window.location.href.split('#')[0] + `#mediaId=${state.currentLightboxId}`;
+
+        // Menggunakan API Clipboard
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(shareUrl).then(() => {
+                // Animasi atau pesan sukses
+                const originalText = shareBtn.querySelector('span:last-child').textContent;
+                shareBtn.querySelector('span:last-child').textContent = '✅ URL Disalin!';
+                shareBtn.classList.remove('btn-info');
+                shareBtn.classList.add('btn-success');
+                setTimeout(() => {
+                    shareBtn.querySelector('span:last-child').textContent = originalText;
+                    shareBtn.classList.add('btn-info');
+                    shareBtn.classList.remove('btn-success');
+                }, 1500);
+            }).catch(err => {
+                console.error('Gagal menyalin:', err);
+                alert('❌ Gagal menyalin URL. Coba salin dari address bar setelah lightbox terbuka.');
+            });
+        } else {
+            // Fallback untuk browser lama
+            alert(`URL untuk berbagi: ${shareUrl}\nSilakan salin secara manual.`);
+        }
+    }
+
+
+    function saveLightboxChanges() {
+        if (!state.currentLightboxId) return;
+        const img = state.images.find(i => i.id === state.currentLightboxId);
+        
+        // **Admin check wajib di sini**
+        if (sessionStorage.getItem(IS_LOGGED_IN_KEY) !== 'true') {
+            alert('❌ Anda harus Login sebagai Editor untuk menyimpan perubahan.');
+            return;
+        }
+
+        if (!img) return;
+
+        // Update objek gambar
+        img.title = lbTitle.value.trim();
+        img.desc = lbDesc.value.trim();
+        img.cat = lbCat.value.toLowerCase().trim().replace(/ /g, '');
+        
+        // Perubahan hanya untuk gambar kustom 
+        if (img.source === 'custom') {
+            const customIndex = state.customImages.findIndex(i => i.id === img.id);
+            if (customIndex !== -1) {
+                state.customImages[customIndex] = img;
+                saveToLocalStorage(); // Sinkronisasi ke Local Storage
+            }
+        } 
+        
+        // Juga izinkan edit metadata untuk gambar 'local' (jika diinginkan)
+        else if (img.source === 'local') {
+            // Dalam implementasi ini, kita tidak menyimpan perubahan metadata gambar 'local'
+            // ke Local Storage agar data bawaan tetap utuh. Pesan notifikasi akan menjelaskan
+            alert('⚠️ Perubahan metadata untuk media bawaan (non-upload) tidak disimpan secara permanen.');
+            // Jika Anda ingin menyimpan perubahan metadata gambar 'local', Anda perlu mengubah struktur state
+            // untuk memisahkan data meta dari data asli. Untuk saat ini, kita biarkan saja.
+        }
+
+        alert('✅ Perubahan berhasil disimpan!');
+        closeLightboxFunc();
+        renderGallery();
+    }
+
+    function deleteImage() {
+        if (!state.currentLightboxId) return;
+        const idToDelete = state.currentLightboxId;
+        const img = state.images.find(i => i.id === idToDelete);
+
+        // **Admin check wajib di sini**
+        if (sessionStorage.getItem(IS_LOGGED_IN_KEY) !== 'true') {
+            alert('❌ Anda harus Login sebagai Editor untuk menghapus media.');
+            return;
+        }
+
+        if (!img || img.source !== 'custom') {
+            alert('❌ Hanya media yang Anda upload yang bisa dihapus!');
+            return;
+        }
+
+        if (!confirm(`Yakin ingin menghapus "${img.title}"? Tindakan ini tidak dapat dibatalkan.`)) return;
+
+        // Hapus dari state kustom
+        state.customImages = state.customImages.filter(i => i.id !== idToDelete);
+        
+        // Hapus dari favorit
+        state.myCats = state.myCats.filter(favId => favId !== idToDelete);
+
+        saveToLocalStorage(); // Sinkronisasi ke Local Storage
+        alert('🗑️ Media berhasil dihapus!');
+        closeLightboxFunc();
+        renderGallery();
+        renderMyCats();
+    }
+
+    // ========== UPLOAD FUNCTION (SUPPORT VIDEO) ==========
+    function handleUpload(e) {
+        if (sessionStorage.getItem(IS_LOGGED_IN_KEY) !== 'true') {
+             alert('❌ Anda harus Login sebagai Editor untuk mengunggah media.');
+             e.target.value = null;
+             return;
+        }
+
+        const files = e.target.files;
+        if (!files || files.length === 0) return;
+
+        Array.from(files).forEach(file => {
+            const isVideo = file.type.startsWith('video/');
+            const maxSize = isVideo ? 20 * 1024 * 1024 : 5 * 1024 * 1024; // 20MB for video, 5MB for image
+
+            if (file.size > maxSize) {
+                alert(`⚠️ File terlalu besar! Maksimal ${maxSize / (1024 * 1024)}MB untuk file ${isVideo ? 'video' : 'gambar'}.`);
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = function(event) {
+                const newImg = {
+                    id: nextCustomId++,
+                    url: event.target.result,
+                    title: file.name.split('.').slice(0, -1).join('.'),
+                    desc: uniformDesc,
+                    cat: `custom${isVideo ? ',video' : ''}`, // Tambahkan kategori 'video'
+                    source: 'custom',
+                    type: isVideo ? 'video' : 'image' // Tentukan tipe file
+                };
+
+                state.customImages.unshift(newImg);
+                saveToLocalStorage();
+                renderGallery();
+                // Tampilkan pesan sukses untuk video/gambar
+                alert(`✅ ${isVideo ? 'Video' : 'Gambar'} "${newImg.title}" berhasil diupload dan disimpan di Local Storage.`);
+            };
+            reader.readAsDataURL(file);
+        });
+        e.target.value = null; // Reset input file
+    }
+
+    // ========== RENDER FUNCTIONS ==========
+
+    function renderGallery() {
+        generateImageSet();
+
+        const query = state.query.toLowerCase();
+        const filter = state.filter;
+        
+        const filtered = state.images.filter(img => {
+            const matchFilter = filter === 'all' || (img.cat && img.cat.includes(filter));
+            const matchQuery = query === '' || (
+                (img.title && img.title.toLowerCase().includes(query)) ||
+                (img.desc && img.desc.toLowerCase().includes(query)) ||
+                (img.cat && img.cat.toLowerCase().includes(query))
+            );
+            return matchFilter && matchQuery;
+        });
+
+        galleryGrid.innerHTML = '';
+
+        if (filtered.length === 0) {
+            galleryGrid.innerHTML = `
+                <div class="empty-state" style="grid-column: 1/-1;">
+                    <div class="empty-state-icon">😿</div>
+                    <h3>No Media</h3>
+                    <p>Try changing your search filters or keywords</p>
+                </div>
+            `;
+        } else {
+            filtered.forEach((img, index) => {
+                const isFav = state.myCats.includes(img.id);
+                const card = document.createElement('div');
+                card.className = 'cat-card';
+                card.style.animationDelay = `${index * 0.05}s`;
+
+                const categories = img.cat ? img.cat.split(',').slice(0, 3) : [];
+                const tagsHTML = categories.map(cat => `<span class="tag">#${cat.trim()}</span>`).join('');
+                
+                // Konten media: Gambar atau Video
+                const mediaHTML = img.type === 'video' 
+                    ? `<video class="card-image" src="${img.url}" alt="${img.title}" preload="metadata" muted loop></video>`
+                    : `<img class="card-image" src="${img.url}" alt="${img.title}" loading="lazy">`;
+
+                card.innerHTML = `
+                    <div class="card-image-wrapper">
+                        ${mediaHTML}
+                        <div class="card-overlay">
+                            <div class="quick-actions">
+                                <button class="icon-btn-card fav ${isFav ? 'active' : ''}" data-id="${img.id}" title="Tambah ke favorit">
+                                    ${isFav ? '❤️' : '🤍'}
+                                </button>
+                                <button class="icon-btn-card" onclick="openLightboxById(${img.id})" title="Lihat detail">
+                                    👁️
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-content">
+                        <div class="card-title">${img.title}</div>
+                        <div class="card-description">${img.desc}</div>
+                        <div class="card-tags">${tagsHTML}</div>
+                    </div>
+                `;
+
+                // Listener untuk membuka lightbox saat mengklik wrapper gambar
+                card.querySelector('.card-image-wrapper').addEventListener('click', () => openLightboxById(img.id));
+                
+                // Listener untuk tombol favorit
+                card.querySelector('.fav').addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    toggleFavorite(img.id);
+                });
+
+                galleryGrid.appendChild(card);
+            });
+        }
+
+        resultCount.textContent = `${filtered.length} media`;
+    }
+
+    function renderMyCats() {
+        myCatsList.innerHTML = '';
+        if (state.myCats.length === 0) {
+            myCatsList.innerHTML = '<p style="padding: 10px; color: var(--text-muted);">Belum ada media yang ditandai sebagai favorit.</p>';
+            return;
+        }
+        
+        const favoriteImages = state.images.filter(img => state.myCats.includes(img.id));
+
+        favoriteImages.forEach(img => {
+            const item = document.createElement('div');
+            item.className = 'my-cat-item';
+            
+            // Thumbnail media favorit
+            const thumbnailHTML = img.type === 'video' 
+                ? `<video src="${img.url}" preload="metadata" muted></video>`
+                : `<img src="${img.url}" alt="${img.title}">`;
+
+            item.innerHTML = thumbnailHTML;
+            item.addEventListener('click', () => openLightboxById(img.id));
+            myCatsList.appendChild(item);
+        });
+    }
+    
+    // Fungsi untuk me-refresh data dan tampilan
+    function handleRefresh() {
+        if (confirm('🔄 Yakin ingin memuat ulang galeri dan menyinkronkan data dari Local Storage?')) {
+            // Memuat ulang data dari Local Storage
+            state.customImages = JSON.parse(localStorage.getItem('cat_gallery_custom') || '[]');
+            state.myCats = JSON.parse(localStorage.getItem('cat_gallery_favorites') || '[]');
+            
+            const savedNextId = localStorage.getItem('cat_gallery_nextId');
+            if (savedNextId && !isNaN(parseInt(savedNextId))) {
+                nextCustomId = parseInt(savedNextId);
+            } else if (state.customImages.length > 0) {
+                const maxId = Math.max(...state.customImages.map(img => img.id));
+                nextCustomId = maxId >= 1000 ? maxId + 1 : 1000;
+            }
+            
+            // Set filter ke 'all' dan query kosong
+            state.filter = 'all';
+            state.query = '';
+            document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+            $('#filtersGrid .filter-chip').classList.add('active');
+            searchInput.value = '';
+
+            // Render ulang
+            renderGallery();
+            renderMyCats();
+            
+            alert('✅ Galeri berhasil diperbarui!');
+        }
+    }
+    
+    // Fungsi baru: Cek hash URL saat memuat halaman
+    function checkUrlHash() {
+        const hash = window.location.hash;
+        if (hash.startsWith('#mediaId=')) {
+            const id = parseInt(hash.substring(9));
+            // Beri sedikit jeda untuk memastikan data galeri sudah dimuat
+            setTimeout(() => {
+                const mediaExists = state.images.some(img => img.id === id);
+                if (mediaExists) {
+                    openLightboxById(id);
+                } else {
+                     // Jika media tidak ada (misalnya, custom media yang dihapus), bersihkan hash
+                     history.pushState("", document.title, window.location.pathname + window.location.search);
+                }
+            }, 500); 
+        }
+    }
+
+
+    // ========== EVENT LISTENERS ==========
+    let searchTimeout;
+    searchInput.addEventListener('input', (e) => {
+        clearTimeout(searchTimeout);
+        searchTimeout = setTimeout(() => {
+            state.query = e.target.value;
+            renderGallery();
+        }, 300);
+    });
+
+    filtersGrid.addEventListener('click', (e) => {
+        const chip = e.target.closest('.filter-chip');
+        if (!chip) return;
+        const cat = chip.dataset.cat;
+        state.filter = cat;
+        document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+        chip.classList.add('active');
+        searchInput.value = '';
+        state.query = '';
+        renderGallery();
+    });
+
+    // Event listener untuk tombol login/logout
+    loginToUploadBtn.addEventListener('click', handleLoginLogout);
+
+    toggleMyCatsBtn.addEventListener('click', () => {
+        myCatsSection.classList.toggle('show');
+    });
+
+    clearMyCats.addEventListener('click', () => {
+        if (!confirm('🗑️ Yakin ingin menghapus SEMUA favorit?')) return;
+        state.myCats = [];
+        saveToLocalStorage();
+        renderGallery();
+        renderMyCats();
+        myCatsSection.classList.remove('show');
+    });
+
+    closeLightbox.addEventListener('click', closeLightboxFunc);
+    lightbox.addEventListener('click', (e) => {
+        if (e.target === lightbox) closeLightboxFunc();
+    });
+
+    saveLightbox.addEventListener('click', saveLightboxChanges);
+    deleteBtn.addEventListener('click', deleteImage);
+    uploadInput.addEventListener('change', handleUpload);
+    shareBtn.addEventListener('click', copyShareUrl); // Listener baru untuk Share URL
+    
+    // Tidak ada tombol Refresh di HTML saat ini, tapi jika ada, event listener-nya di sini:
+    // refreshBtn.addEventListener('click', handleRefresh); 
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && lightbox.classList.contains('show')) {
+            closeLightboxFunc();
+        }
+    });
+
+    // Logic untuk tombol Scroll Up
+    window.addEventListener('scroll', () => {
+        if (window.scrollY > 300) {
+            scrollUpBtn.classList.add('show');
+        } else {
+            scrollUpBtn.classList.remove('show');
+        }
+    });
+
+    scrollUpBtn.addEventListener('click', () => {
+        window.scrollTo({
+            top: 0,
+            behavior: 'smooth'
+        });
+    });
+
+    // Event listener untuk saat hash berubah (misalnya, menekan tombol kembali browser)
+    window.addEventListener('hashchange', () => {
+        if (window.location.hash.startsWith('#mediaId=')) {
+            checkUrlHash();
+        } else if (lightbox.classList.contains('show')) {
+            closeLightboxFunc();
+        }
+    });
+
+    // ========== INIT (MEMASTIKAN DATA DIMUAT DARI LOCAL STORAGE) ==========
+    function init() {
+        // Panggil fungsi ini untuk menentukan apakah tombol Upload atau Login yang ditampilkan
+        checkAdminStatus(); 
+        
+        // Mengambil ID kustom terakhir yang disimpan
+        const savedNextId = localStorage.getItem('cat_gallery_nextId');
+        if (savedNextId && !isNaN(parseInt(savedNextId))) {
+            nextCustomId = parseInt(savedNextId);
+        } else if (state.customImages.length > 0) {
+            // Jika tidak ada ID, cari ID tertinggi dari gambar kustom yang sudah ada
+            const maxId = Math.max(...state.customImages.map(img => img.id));
+            nextCustomId = maxId >= 1000 ? maxId + 1 : 1000;
+        }
+
+        generateImageSet();
+        renderGallery();
+        renderMyCats();
+        
+        // Cek URL Hash setelah inisialisasi selesai
+        checkUrlHash(); 
+    }
+
+    init();
+  </script>
+</body>
+</html>
